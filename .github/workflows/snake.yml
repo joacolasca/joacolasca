@@ -1,0 +1,32 @@
+name: Víbora de contribuciones
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"   # dos veces por día
+  workflow_dispatch:          # para correrla a mano la primera vez
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generar la víbora (claro y oscuro, con el verde de onCheck)
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?color_snake=#4d7c0f&color_dots=#ebedf0,#d9f99d,#a3e635,#65a30d,#3f6212
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#b9ec25&color_dots=#161b22,#2b3a0c,#4f6b12,#86b01b,#b9ec25
+
+      - name: Publicar en la rama output
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
